@@ -8,17 +8,48 @@
 import Foundation
 import Combine
 
+
 @MainActor
 final class WeatherViewModel: ObservableObject {
+    //Store state
     @Published var weatherResponse : WeatherResponse?
-    private var weatherService: WeatherService?
     
+    //Dependencies
+    private let weatherService : WeatherServiceProtocol
     
-    func fetchWeather(city : String) async throws -> Void{
-        weatherService = WeatherService(city: city)
+    init(weatherService: WeatherServiceProtocol){
+        self.weatherService = weatherService
+    }
+    
+    //private derived data
+    private var currentWeather: Weather? {
+        weatherResponse?.weather.first
+    }
+    
+    //UI computed properties
+    var weatherDescription: String {
+        currentWeather?.description ?? "No Data"
+    }
+    var weatherCondition: String {
+        currentWeather?.main ?? "No Data"
+    }
+    var temperatureText: Double? {
+        weatherResponse?.main.temp 
+    }
+    var feelsLikeText: String {
+        String(format: "%.2f"+"°", weatherResponse?.main.feels_like  ?? "no data")
+    }
+    var minTemperatureText: String {
+        String(format: "%.2f"+"°", weatherResponse?.main.temp_min  ?? "no data")
+    }
+    var maxTemperatureText: String {
+        String(format: "%.2f"+"°", weatherResponse?.main.temp_max  ?? "no data")
+    }
+    
+    func fetchWeather(city : String) async {
         do{
-            try await weatherResponse = weatherService?.fetchWeather()
-        }catch {
+           weatherResponse = try await weatherService.fetchWeather(city: city)
+        } catch {
             print("Failed to fetch data: \(error)")
         }	
     }

@@ -10,7 +10,13 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var city = ""
-    @StateObject private var weatherVM = WeatherViewModel()
+    let service : WeatherService
+    @StateObject private var weatherVM : WeatherViewModel
+    
+    init(service: WeatherService = WeatherService()) {
+        self.service = service
+        self._weatherVM = StateObject(wrappedValue: WeatherViewModel(weatherService: service))
+    }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -28,43 +34,42 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
             }
 
-            if let weather = weatherVM.weatherResponse,
-               let condition = weather.weather.first {
+            if let temperature = weatherVM.temperatureText {
 
                 VStack(spacing: 16) {
 
-                    Text(condition.main)
+                    Text(weatherVM.weatherCondition)
                         .font(.largeTitle)
                         .fontWeight(.bold)
 
-                    Text(condition.description.capitalized)
+                    Text(weatherVM.weatherDescription.capitalized)
                         .font(.title3)
                         .foregroundStyle(.secondary)
 
-                    Text("\(weather.main.temp, specifier: "%.1f")°")
+                    Text("\(temperature, specifier: "%.1f")°")
                         .font(.system(size: 72, weight: .thin))
 
                     HStack(spacing: 40) {
 
                         WeatherInfoView(
                             title: "Feels Like",
-                            value: "\(weather.main.feels_like, default: "%.1f")°"
+                            value: weatherVM.feelsLikeText
                         )
 
                         WeatherInfoView(
                             title: "Min",
-                            value: "\(weather.main.temp_min, default: "%.1f")°"
+                            value: weatherVM.minTemperatureText
                         )
 
                         WeatherInfoView(
                             title: "Max",
-                            value: "\(weather.main.temp_max, default: "%.1f")°"
+                            value: weatherVM.maxTemperatureText
                         )
                     }
                 }
                 .padding()
             } else {
-                ContentUnavailableView(
+                ContentUnavailableView(		
                     "No Weather Data",
                     systemImage: "cloud.sun",
                     description: Text("Search for a city to see the weather")
@@ -78,11 +83,7 @@ struct ContentView: View {
 
     private func fetchWeather() {
         Task {
-            do {
-                try await weatherVM.fetchWeather(city: city)
-            } catch {
-                print("Error: \(error)")
-            }
+            await weatherVM.fetchWeather(city: city)
         }
     }
 }

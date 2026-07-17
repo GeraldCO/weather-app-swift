@@ -13,13 +13,17 @@ enum NetworkError: Error {
     case cityNotFound
 }
 
+protocol WeatherServiceProtocol{
+    func convertCityToGeoCodingAPI(city: String) -> String
+    func getWeatherAPI(lat: Double, lon: Double) -> String
+    func fetchWeather(city: String) async throws -> WeatherResponse
+}
+
 class WeatherService{
     
-    var city : String
     var weather: WeatherResponse?
     
-    init(city: String){
-        self.city = city
+    init(){
     }
     
     static func convertCityToGeoCodingAPI(city: String) -> String {
@@ -55,8 +59,8 @@ class WeatherService{
         return coords;
     }
     
-    func fetchWeather() async throws -> WeatherResponse {
-        let coords = try await Self.fetchCity(for: self.city)
+    func fetchWeather(city: String) async throws -> WeatherResponse {
+        let coords = try await Self.fetchCity(for: city)
         
         guard let url = URL(string: Self.getWeatherAPI(lat: coords.lat, lon: coords.lon)) else {
             throw NetworkError.invalidURL
