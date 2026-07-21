@@ -14,12 +14,13 @@ enum NetworkError: Error {
 }
 
 protocol WeatherServiceProtocol{
-    func convertCityToGeoCodingAPI(city: String) -> String
-    func getWeatherAPI(lat: Double, lon: Double) -> String
+    static func convertCityToGeoCodingAPI(city: String) -> String
+    static func getWeatherAPI(lat: Double, lon: Double) -> String
+    static func fetchCity(for city: String ) async throws  -> CityCoords
     func fetchWeather(city: String) async throws -> WeatherResponse
 }
 
-class WeatherService{
+class WeatherService: WeatherServiceProtocol{
     
     var weather: WeatherResponse?
     

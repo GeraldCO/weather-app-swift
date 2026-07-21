@@ -13,6 +13,8 @@ import Combine
 final class WeatherViewModel: ObservableObject {
     //Store state
     @Published var weatherResponse : WeatherResponse?
+    @Published var isLoading = false
+    @Published var error: Error?
     
     //Dependencies
     private let weatherService : WeatherServiceProtocol
@@ -33,17 +35,26 @@ final class WeatherViewModel: ObservableObject {
     var weatherCondition: String {
         currentWeather?.main ?? "No Data"
     }
-    var temperatureText: Double? {
-        weatherResponse?.main.temp 
+    var temperatureText : String {
+        formattedTemperature(weatherResponse?.main.temp)
     }
-    var feelsLikeText: String {
-        String(format: "%.2f"+"°", weatherResponse?.main.feels_like  ?? "no data")
+    
+    var feelsLikeText : String {
+        formattedTemperature(weatherResponse?.main.feels_like)
     }
     var minTemperatureText: String {
-        String(format: "%.2f"+"°", weatherResponse?.main.temp_min  ?? "no data")
+        formattedTemperature(weatherResponse?.main.temp_min)
     }
     var maxTemperatureText: String {
-        String(format: "%.2f"+"°", weatherResponse?.main.temp_max  ?? "no data")
+        formattedTemperature(weatherResponse?.main.temp_max)
+    } 
+    
+    private func formattedTemperature(_ value: Double?) -> String {
+        guard let value else {
+            return "No Data"
+        }
+
+        return String(format: "%.2f°C", value)
     }
     
     func fetchWeather(city : String) async {

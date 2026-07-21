@@ -34,7 +34,7 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
             }
 
-            if let temperature = weatherVM.temperatureText {
+            if weatherVM.temperatureText != "no data" {
 
                 VStack(spacing: 16) {
 
@@ -46,7 +46,7 @@ struct ContentView: View {
                         .font(.title3)
                         .foregroundStyle(.secondary)
 
-                    Text("\(temperature, specifier: "%.1f")°")
+                    Text(weatherVM.temperatureText)
                         .font(.system(size: 72, weight: .thin))
 
                     HStack(spacing: 40) {
