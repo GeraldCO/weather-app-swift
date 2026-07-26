@@ -14,7 +14,7 @@ final class WeatherViewModel: ObservableObject {
     //Store state
     @Published var weatherResponse : WeatherResponse?
     @Published var isLoading = false
-    @Published var error: Error?
+    @Published var errorMessage: Error?
     
     //Dependencies
     private let weatherService : WeatherServiceProtocol
@@ -57,11 +57,20 @@ final class WeatherViewModel: ObservableObject {
         return String(format: "%.2f°C", value)
     }
     
+    
+    
     func fetchWeather(city : String) async {
+
+        isLoading = true
+        errorMessage = nil
+        
+        defer {
+            isLoading = false
+        }
         do{
            weatherResponse = try await weatherService.fetchWeather(city: city)
         } catch {
-            print("Failed to fetch data: \(error)")
-        }	
+            errorMessage = error
+        }
     }
 }

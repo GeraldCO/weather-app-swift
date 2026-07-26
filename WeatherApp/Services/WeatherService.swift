@@ -62,13 +62,11 @@ class WeatherService: WeatherServiceProtocol{
     
     func fetchWeather(city: String) async throws -> WeatherResponse {
         let coords = try await Self.fetchCity(for: city)
-        
+
         guard let url = URL(string: Self.getWeatherAPI(lat: coords.lat, lon: coords.lon)) else {
             throw NetworkError.invalidURL
         }
-        
         let (data, response) = try await URLSession.shared.data(from: url)
-        
         guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
             throw NetworkError.invalidResponse
         }

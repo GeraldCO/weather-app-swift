@@ -34,7 +34,10 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
             }
 
-            if weatherVM.temperatureText != "no data" {
+            if weatherVM.temperatureText != "No Data" {
+                if weatherVM.isLoading {
+                    ProgressView()
+                }
 
                 VStack(spacing: 16) {
 
@@ -77,6 +80,15 @@ struct ContentView: View {
             }
 
             Spacer()
+        }.alert(
+            "Error",
+            isPresented: .constant(weatherVM.errorMessage != nil)
+        ) {
+            Button("OK") {
+                weatherVM.errorMessage = nil
+            }
+        } message: {
+            Text(weatherVM.errorMessage?.localizedDescription ?? "")
         }
         .padding()
     }
